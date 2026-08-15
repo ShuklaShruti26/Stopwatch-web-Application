@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Stopwatch</title>
+
+    <style>
+        body {
+            margin: 0;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-family: Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+        }
+
+        .stopwatch {
+            background: white;
+            padding: 35px;
+            border-radius: 20px;
+            text-align: center;
+            width: 350px;
+        }
+
+        #display {
+            font-size: 45px;
+            font-weight: bold;
+            margin: 20px 0;
+        }
+
+        button {
+            padding: 10px 15px;
+            margin: 5px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            background: #667eea;
+            color: white;
+        }
+
+        button:hover {
+            background: #4f5fd5;
+        }
+
+        #laps {
+            list-style: none;
+            padding: 0;
+        }
+
+        #laps li {
+            padding: 8px;
+            border-bottom: 1px solid #ddd;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="stopwatch">
+        <h1>Stopwatch</h1>
+
+        <div id="display">00:00:00</div>
+
+        <button onclick="start()">Start</button>
+        <button onclick="pause()">Pause</button>
+        <button onclick="lap()">Lap</button>
+        <button onclick="reset()">Reset</button>
+
+        <h2>Lap Times</h2>
+        <ul id="laps"></ul>
+    </div>
+
+    <script>
+        let startTime = 0;
+        let elapsedTime = 0;
+        let timer = null;
+
+        function updateDisplay() {
+            let hours = Math.floor(elapsedTime / 3600000);
+            let minutes = Math.floor((elapsedTime % 3600000) / 60000);
+            let seconds = Math.floor((elapsedTime % 60000) / 1000);
+
+            hours = String(hours).padStart(2, "0");
+            minutes = String(minutes).padStart(2, "0");
+            seconds = String(seconds).padStart(2, "0");
+
+            document.getElementById("display").textContent =
+                hours + ":" + minutes + ":" + seconds;
+        }
+
+        function start() {
+            if (timer !== null) return;
+
+            startTime = Date.now() - elapsedTime;
+
+            timer = setInterval(function() {
+                elapsedTime = Date.now() - startTime;
+                updateDisplay();
+            }, 1000);
+        }
+
+        function pause() {
+            clearInterval(timer);
+            timer = null;
+        }
+
+        function reset() {
+            clearInterval(timer);
+            timer = null;
+
+            elapsedTime = 0;
+            updateDisplay();
+
+            document.getElementById("laps").innerHTML = "";
+        }
+
+        function lap() {
+            if (timer === null) return;
+
+            let lapNumber =
+                document.getElementById("laps").children.length + 1;
+
+            let currentTime =
+                document.getElementById("display").textContent;
+
+            let li = document.createElement("li");
+
+            li.textContent =
+                "Lap " + lapNumber + ": " + currentTime;
+
+            document.getElementById("laps").appendChild(li);
+        }
+
+        updateDisplay();
+    </script>
+
+</body>
+</html>
